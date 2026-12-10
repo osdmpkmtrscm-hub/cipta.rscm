@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Atur Ulang Password CIPTA</title>
+  <style>
+    html,body{margin:0;height:100%;background:#071b2d;font-family:Arial,Helvetica,sans-serif}
+    #cipta-frame{position:fixed;inset:0;width:100%;height:100%;border:0;background:#071b2d}
+    #cipta-msg{display:none;position:fixed;inset:0;align-items:center;justify-content:center;padding:24px;
+      text-align:center;color:#f4fbff;font-size:16px;line-height:1.6}
+  </style>
+</head>
+<body>
+  <div id="cipta-msg">Tautan atur ulang password tidak valid. Silakan minta tautan baru dari Portal CIPTA (menu Lupa Password).</div>
+  <iframe id="cipta-frame" title="Portal Pegawai CIPTA" allow="clipboard-write; clipboard-read"></iframe>
+
+  <script>
+  (function(){
+    // URL Web App Google Apps Script (deployment yang sedang dipakai).
+    var GAS_URL='https://script.google.com/macros/s/AKfycbwrn5YWanOySO9PgeMq6DGR3qZkz0KkE667GeDayG-rOBzDyXk9agbV1sWBmowFiWNj/exec';
+    var params=new URLSearchParams(location.search);
+    var token=(params.get('resetToken')||'').trim();
+    var email=(params.get('email')||'').trim();
+    var frame=document.getElementById('cipta-frame');
+    var msg=document.getElementById('cipta-msg');
+
+    // Token berupa dua UUID tanpa spasi; email harus berformat wajar.
+    var tokenOk=/^[A-Za-z0-9-]{20,128}$/.test(token);
+    var emailOk=email.length<=254&&/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(email);
+    if(!tokenOk||!emailOk){
+      frame.style.display='none';msg.style.display='flex';return;
+    }
+    frame.src=GAS_URL+'?page=pegawai&resetToken='+encodeURIComponent(token)+'&email='+encodeURIComponent(email);
+
+    // Sembunyikan token & email dari address bar (riwayat/screenshot).
+    try{history.replaceState(null,'',location.pathname);}catch(e){}
+  })();
+  </script>
+</body>
+</html>
